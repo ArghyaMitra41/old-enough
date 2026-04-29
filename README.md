@@ -2,6 +2,10 @@
 
 A science-backed partner age range calculator based on evolutionary psychology research (Kenrick & Keefe, 1992; Buunk et al., 2008).
 
+## Live demo
+
+[https://agewise.netlify.app/](https://agewise.netlify.app/)
+
 ## Running locally
 
 ### Prerequisites
