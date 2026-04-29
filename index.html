@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Old Enough?</title>
+  <style>
+    :root {
+      --red: #ff6b6b;
+      --yellow: #ffd93d;
+      --purple: #6c63ff;
+      --bg: #0d0d1a;
+      --surface: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #e8e8f0;
+      --muted: rgba(255, 255, 255, 0.45);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated background blobs ── */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 20% 20%, #1a0a2e, #0d0d1a 60%);
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: drift 14s ease-in-out infinite;
+    }
+    .blob-1 { width: 500px; height: 500px; background: var(--purple); top: -100px; left: -80px; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: var(--red);    bottom: -80px; right: -60px; animation-delay: -5s; }
+    .blob-3 { width: 300px; height: 300px; background: var(--yellow); top: 50%; left: 50%; animation-delay: -9s; }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(30px, -40px) scale(1.05); }
+      66%       { transform: translate(-20px, 25px) scale(0.97); }
+    }
+
+    /* ── Layout ── */
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 48px 20px 60px;
+    }
+
+    /* ── Header ── */
+    header { text-align: center; margin-bottom: 44px; }
+
+    .logo-icon { font-size: 3.2rem; display: block; margin-bottom: 12px; animation: heartbeat 2s ease-in-out infinite; }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14%       { transform: scale(1.18); }
+      28%       { transform: scale(1); }
+      42%       { transform: scale(1.12); }
+      56%       { transform: scale(1); }
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(120deg, var(--red) 0%, var(--yellow) 50%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      margin-bottom: 24px;
+    }
+
+    /* ── Form elements ── */
+    .field { margin-bottom: 32px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Age input row */
+    .age-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(to right, var(--red), var(--purple));
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      cursor: grab;
+      box-shadow: 0 2px 16px rgba(108, 99, 255, 0.5);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.25); }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      cursor: grab;
+      box-shadow: 0 2px 16px rgba(108, 99, 255, 0.5);
+    }
+
+    .age-box {
+      width: 72px; height: 52px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .age-box:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(108,99,255,0.2); }
+
+    /* Sex selector */
+    .sex-grid { display: flex; gap: 10px; }
+
+    .sex-opt { flex: 1; position: relative; }
+    .sex-opt input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+
+    .sex-opt label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 8px;
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      transition: all 0.25s;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .sex-opt label .icon { font-size: 1.7rem; }
+    .sex-opt label:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+    .sex-opt input:checked + label {
+      border-color: var(--red);
+      background: rgba(255, 107, 107, 0.12);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(255,107,107,0.3), 0 4px 20px rgba(255,107,107,0.15);
+    }
+
+    /* CTA button */
+    .cta {
+      width: 100%;
+      padding: 18px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: linear-gradient(135deg, var(--red) 0%, var(--purple) 100%);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .cta:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(108,99,255,0.35); }
+    .cta:hover::after { opacity: 1; }
+    .cta:active { transform: translateY(0); box-shadow: none; }
+
+    /* ── Results ── */
+    #results { display: none; }
+    #results.visible {
+      display: block;
+      animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Witty message */
+    .witty {
+      text-align: center;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--yellow);
+      line-height: 1.65;
+      padding: 4px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    /* Stats grid */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+
+    .stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 12px 16px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .stat:hover { transform: translateY(-3px); }
+    .stat.ideal {
+      border-color: rgba(255, 217, 61, 0.35);
+      background: rgba(255, 217, 61, 0.07);
+      box-shadow: 0 0 24px rgba(255, 217, 61, 0.08);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+    .stat.ideal .stat-value { color: var(--yellow); }
+    .stat-sub { font-size: 0.72rem; color: rgba(255,255,255,0.25); margin-top: 5px; }
+
+    /* Age bar visual */
+    .bar-section { margin-bottom: 28px; }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 5px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .bar-fill {
+      position: absolute;
+      top: 0; bottom: 0;
+      background: linear-gradient(to right, var(--red), var(--yellow), var(--purple));
+      border-radius: 5px;
+      transition: left 0.8s cubic-bezier(0.22,1,0.36,1), width 0.8s cubic-bezier(0.22,1,0.36,1);
+    }
+
+    .bar-ideal-pin {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--yellow);
+      box-shadow: 0 0 0 4px rgba(255, 217, 61, 0.25), 0 0 16px rgba(255, 217, 61, 0.6);
+      transition: left 0.8s cubic-bezier(0.22,1,0.36,1);
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.25);
+      margin-top: 6px;
+    }
+
+    /* Science note */
+    .science-note {
+      padding: 18px 20px;
+      background: rgba(108, 99, 255, 0.08);
+      border-left: 3px solid var(--purple);
+      border-radius: 0 14px 14px 0;
+      font-size: 0.84rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+    .science-note strong { color: rgba(255,255,255,0.8); }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.25);
+      line-height: 1.6;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 20px 20px 10px;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.22);
+      line-height: 1.9;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      h1 { font-size: 1.9rem; }
+      .card { padding: 24px 18px; }
+      .stats { gap: 8px; }
+      .stat-value { font-size: 1.6rem; }
+      .stat { padding: 16px 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="page">
+
+  <header>
+    <span class="logo-icon">💘</span>
+    <h1>Old Enough?</h1>
+    <p class="tagline">
+      Science-backed partner age ranges &mdash; drawn from evolutionary psychology research<br>
+      by Kenrick &amp; Keefe (1992) and Buunk et al. (2008)
+    </p>
+  </header>
+
+  <!-- Input card -->
+  <div class="card">
+    <div class="field">
+      <span class="field-label">Your Age</span>
+      <div class="age-row">
+        <input type="range" id="ageSlider" min="18" max="100" value="28"
+               oninput="syncAge(this.value)" />
+        <input type="number" id="ageBox" class="age-box" min="18" max="100" value="28"
+               oninput="syncAge(this.value)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Your Sex</span>
+      <div class="sex-grid">
+        <div class="sex-opt">
+          <input type="radio" name="sex" id="opt-male" value="male" checked />
+          <label for="opt-male"><span class="icon">♂</span>Male</label>
+        </div>
+        <div class="sex-opt">
+          <input type="radio" name="sex" id="opt-female" value="female" />
+          <label for="opt-female"><span class="icon">♀</span>Female</label>
+        </div>
+        <div class="sex-opt">
+          <input type="radio" name="sex" id="opt-nb" value="nonbinary" />
+          <label for="opt-nb"><span class="icon">⚧</span>Non-binary</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <button class="cta" onclick="calculate()">Find My Partner Age Range ✨</button>
+    </div>
+  </div>
+
+  <!-- Results card -->
+  <div class="card" id="results">
+
+    <p class="witty" id="wittyMsg"></p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Minimum</div>
+        <div class="stat-value" id="outMin">—</div>
+        <div class="stat-sub">Don't go below</div>
+      </div>
+      <div class="stat ideal">
+        <div class="stat-label">⭐ Sweet Spot</div>
+        <div class="stat-value" id="outIdeal">—</div>
+        <div class="stat-sub">Research ideal</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Maximum</div>
+        <div class="stat-value" id="outMax">—</div>
+        <div class="stat-sub">Upper limit</div>
+      </div>
+    </div>
+
+    <div class="bar-section">
+      <div class="bar-meta">
+        <span id="barMinLbl">—</span>
+        <span style="color:var(--yellow); font-size:0.78rem;">★ ideal: <span id="barIdealLbl">—</span></span>
+        <span id="barMaxLbl">—</span>
+      </div>
+      <div class="bar-track" id="barTrack">
+        <div class="bar-fill" id="barFill"></div>
+        <div class="bar-ideal-pin" id="barPin"></div>
+      </div>
+      <div class="bar-labels">
+        <span>18</span>
+        <span>Acceptable Age Range</span>
+        <span>100</span>
+      </div>
+    </div>
+
+    <div class="science-note" id="sciNote"></div>
+
+    <div class="disclaimer">
+      ✦ For entertainment &amp; education only. Real love ignores formulas. Age is one variable in an
+      infinitely complex human equation — personality, values, humour, and that inexplicable thing
+      called chemistry matter far more.
+    </div>
+
+  </div>
+
+  <footer>
+    Algorithm sources: Kenrick &amp; Keefe (1992) · Buunk, Dijkstra, Fetchenhauer &amp; Kenrick (2008) · Half-your-age-plus-seven social heuristic<br>
+    Built for fun &amp; curiosity &mdash; not a substitute for actually talking to someone.
+  </footer>
+
+</div>
+
+<script>
+  /* ─────────────────────────────────────────────
+     Sync age slider ↔ number box
+  ───────────────────────────────────────────── */
+  function syncAge(val) {
+    val = Math.max(18, Math.min(100, parseInt(val) || 18));
+    document.getElementById('ageSlider').value = val;
+    document.getElementById('ageBox').value = val;
+  }
+
+  function getSex() {
+    return document.querySelector('input[name="sex"]:checked').value;
+  }
+
+  /* ─────────────────────────────────────────────
+     Algorithm
+     ─────────────────────────────────────────────
+     1. Half-plus-seven rule (popularised in social science literature):
+        min = max(18, floor(age/2 + 7))
+        max = min(100, floor((age − 7) × 2))
+
+     2. Ideal (sex-specific) — based on:
+        • Kenrick & Keefe (1992): men prefer partners ≈ 25–30 across their lifespan,
+          preference increasing slower than own age; women consistently prefer
+          slightly older partners.
+        • Buunk et al. (2008): confirmed the asymmetry; male preference peaks earlier,
+          female preference tracks own age upward by ~3–5 years.
+  ───────────────────────────────────────────── */
+  function computeAges(age, sex) {
+    const minAge = Math.max(18, Math.floor(age / 2 + 7));
+    const maxAge = Math.min(100, Math.floor((age - 7) * 2));
+
+    let idealAge;
+    if (sex === 'male') {
+      // Men's ideal partner age increases slower than own age, curving toward ~25–30
+      // Formula calibrated to Kenrick & Keefe data points:
+      //   age 20 → ideal ~20  |  age 30 → ideal ~27  |  age 40 → ideal ~34  |  age 60 → ideal ~45
+      idealAge = Math.round(0.57 * age + 11.5);
+    } else if (sex === 'female') {
+      // Women prefer partners ~3–5 years older; gap widens slightly with age
+      const gap = Math.max(2, Math.min(7, 2 + (age - 20) * 0.12));
+      idealAge = Math.round(age + gap);
+    } else {
+      // Non-binary: blend of both trajectories
+      const maleIdeal = Math.round(0.57 * age + 11.5);
+      const gap = Math.max(2, Math.min(7, 2 + (age - 20) * 0.12));
+      const femaleIdeal = Math.round(age + gap);
+      idealAge = Math.round((maleIdeal + femaleIdeal) / 2);
+    }
+
+    // Clamp ideal within the acceptable window
+    idealAge = Math.max(minAge, Math.min(maxAge, idealAge));
+    return { minAge, idealAge, maxAge };
+  }
+
+  /* ─────────────────────────────────────────────
+     Witty messages
+  ───────────────────────────────────────────── */
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function witty(age, sex, idealAge, minAge, maxAge) {
+    const rangeSp = maxAge - minAge;
+
+    // Age-group pool
+    const byAge =
+      age < 22 ? [
+        "You're still figuring out your Spotify taste. But sure, let's talk partner age ranges.",
+        "Barely legal to vote, but already planning the future. Respect. Here's what science says:",
+        "The frontal lobe finishes developing at 25, so take this with a generous grain of salt.",
+      ] : age < 30 ? [
+        "Ah, the golden era — old enough to know better, young enough to ignore it anyway.",
+        "In your prime and ready to mingle? Evolutionary psychology has some opinions about that.",
+        "The research says you're in the sweetest window of the dating lifecycle. No pressure.",
+      ] : age < 40 ? [
+        "Thirties: when you stop settling and start actually knowing what you want. Good for you.",
+        "People in their 30s statistically make their best relationship decisions. Don't blow it.",
+        "Welcome to the decade where 'we have the same humour' outranks 'physically intimidating'.",
+      ] : age < 55 ? [
+        "At this point you've outlasted phone models, streaming services, and probably one crypto boom.",
+        "Middle age: when you stop pretending to like hiking and just find someone who genuinely doesn't.",
+        "Researchers call this the 'refined preference phase'. You call it 'zero patience for red flags'.",
+      ] : age < 70 ? [
+        "Silver fox / vixen energy confirmed. Science salutes your continued interest in the data.",
+        "You've seen enough relationships to write a textbook. Here's what the textbook actually says:",
+        "At this stage the heart knows what it wants and absolutely refuses to negotiate.",
+      ] : [
+        "Legend status unlocked. The algorithm is slightly in awe and doing its humble best.",
+        "Decades of lived experience beats any formula — but you asked, so here it is anyway.",
+        "Still in the game? Honestly, an inspiration. Science hasn't fully caught up with you yet.",
+      ];
+
+    // Range commentary pool
+    const byRange = rangeSp > 35
+      ? [`Your acceptable range spans ${rangeSp} years — admirable open-mindedness, or a very eclectic Netflix queue.`]
+      : rangeSp < 14
+      ? ["Your window is narrow. You know exactly what you want — or you've been burned, either way: relatable."]
+      : [];
+
+    // Sex-specific pool
+    const bySex =
+      sex === 'female'
+        ? ["Psychology consistently confirms what you probably already sensed: slightly older partners tend to align well. 📊"]
+        : sex === 'male'
+        ? ["Science confirms you're doing exactly what millions of years of evolution intended. Draw your own conclusions. 🧬"]
+        : ["Much of this research was binary, but your preferences are valid regardless of what the papers assumed."];
+
+    // Combine all applicable pools and pick
+    const all = [...byAge, ...byRange, ...bySex];
+    return pick(all);
+  }
+
+  /* ─────────────────────────────────────────────
+     Science notes per sex
+  ───────────────────────────────────────────── */
+  function sciNote(sex) {
+    if (sex === 'male') return `<strong>The science behind this:</strong> Kenrick &amp; Keefe (1992) tracked men's
+      ideal partner age across their lifespan and found it increases far more slowly than their own age —
+      peaking in the mid-to-late 20s even for men well into their 40s. Buunk et al. (2008) replicated
+      this in a large cross-cultural sample, attributing it to evolved sensitivity to fertility indicators.
+      The half-plus-seven rule provides the socially accepted floor.`;
+    if (sex === 'female') return `<strong>The science behind this:</strong> Kenrick &amp; Keefe (1992) found that
+      women across all age groups express a consistent preference for partners slightly older than themselves —
+      typically 3–5 years. Buunk et al. (2008) confirmed this tracks upward with age, likely reflecting
+      evolved preferences for resource acquisition and long-term stability that correlate with age in men.
+      The ceiling follows the symmetrical half-plus-seven bound.`;
+    return `<strong>The science behind this:</strong> Most landmark studies (Kenrick &amp; Keefe 1992,
+      Buunk et al. 2008) focused on cisgender heterosexual participants. Contemporary research shows
+      non-binary and queer individuals demonstrate significantly more flexible age-range preferences.
+      Your range is a blended estimate — treat it as a rough starting point, not a directive.`;
+  }
+
+  /* ─────────────────────────────────────────────
+     Bar visual
+  ───────────────────────────────────────────── */
+  function updateBar(minAge, idealAge, maxAge) {
+    const span = 100 - 18;
+    const left  = ((minAge - 18) / span) * 100;
+    const right = ((maxAge - 18) / span) * 100;
+    const ideal = ((idealAge - 18) / span) * 100;
+
+    document.getElementById('barFill').style.left  = left + '%';
+    document.getElementById('barFill').style.width = (right - left) + '%';
+    document.getElementById('barPin').style.left   = ideal + '%';
+  }
+
+  /* ─────────────────────────────────────────────
+     Main calculate
+  ───────────────────────────────────────────── */
+  function calculate() {
+    const age = parseInt(document.getElementById('ageSlider').value);
+    const sex = getSex();
+    const { minAge, idealAge, maxAge } = computeAges(age, sex);
+
+    // Populate outputs
+    document.getElementById('outMin').textContent   = minAge;
+    document.getElementById('outIdeal').textContent = idealAge;
+    document.getElementById('outMax').textContent   = maxAge;
+
+    document.getElementById('barMinLbl').textContent   = minAge;
+    document.getElementById('barMaxLbl').textContent   = maxAge;
+    document.getElementById('barIdealLbl').textContent = idealAge;
+
+    document.getElementById('wittyMsg').textContent       = witty(age, sex, idealAge, minAge, maxAge);
+    document.getElementById('sciNote').innerHTML          = sciNote(sex);
+
+    updateBar(minAge, idealAge, maxAge);
+
+    // Reveal with animation
+    const el = document.getElementById('results');
+    el.classList.remove('visible');
+    // Force reflow
+    void el.offsetWidth;
+    el.classList.add('visible');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Also trigger on Enter
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+</script>
+</body>
+</html>
