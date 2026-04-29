@@ -33,3 +33,7 @@ Replace `192.168.1.42` with your actual IP from step 1.
 
 > If the page doesn't load, check that your firewall isn't blocking port 8080:
 > **System Settings → Network → Firewall → Options** and allow incoming connections for Node/npx.
+
+## Author
+
+Built for fun by [Arghya Mitra](https://arghyamitra.netlify.app/)
